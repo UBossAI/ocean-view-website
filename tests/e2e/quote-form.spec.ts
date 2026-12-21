@@ -8,6 +8,16 @@ async function openForm(page: Page) {
 
 const chip = (page: Page, name: string) => page.locator('#quote label', { hasText: name }).first();
 
+/** Collect the payload objects the stub logs (console text truncates long objects). */
+function capturePayloads(page: import('@playwright/test').Page) {
+  const payloads: Record<string, unknown>[] = [];
+  page.on('console', async (m) => {
+    if (!m.text().includes('stub mode')) return;
+    payloads.push((await m.args()[1].jsonValue()) as Record<string, unknown>);
+  });
+  return payloads;
+}
+
 test('details are hidden until one tap picks a project type', async ({ page }) => {
   await openForm(page);
   await expect(page.locator('#q-name')).toBeHidden();
@@ -112,8 +122,7 @@ test('town or ZIP: no native datalist, resolves a MA ZIP in a live region', asyn
 });
 
 test('a ZIP submits and sends both the raw input and the resolved town', async ({ page }) => {
-  const logs: string[] = [];
-  page.on('console', (m) => logs.push(m.text()));
+  const payloads = capturePayloads(page);
   await openForm(page);
   await chip(page, 'Something else').click();
   await page.locator('#q-name').fill('Sam Rivera');
@@ -121,9 +130,8 @@ test('a ZIP submits and sends both the raw input and the resolved town', async (
   await page.locator('#q-town').fill('02151');
   await page.getByRole('button', { name: 'Request a free estimate' }).last().click();
   await expect(page.getByTestId('quote-success')).toBeVisible();
-  const payload = logs.join('\n');
-  expect(payload).toContain('town: 02151');
-  expect(payload).toContain('resolvedTown: Revere, MA');
+  await expect.poll(() => payloads.length).toBe(1);
+  expect(payloads[0]).toMatchObject({ town: '02151', resolvedTown: 'Revere, MA' });
 });
 
 test('an unrecognised ZIP does not block submission', async ({ page }) => {
@@ -134,4 +142,42 @@ test('an unrecognised ZIP does not block submission', async ({ page }) => {
   await page.locator('#q-town').fill('99999');
   await page.getByRole('button', { name: 'Request a free estimate' }).last().click();
   await expect(page.getByTestId('quote-success')).toBeVisible();
+});
+
+test('phone field formats as you type and on paste, and caps lengths', async ({ page }) => {
+  const payloads = capturePayloads(page);
+  await openForm(page);
+  await chip(page, 'Something else').click();
+  const phone = page.locator('#q-phone');
+  await expect(phone).toHaveAttribute('inputmode', 'tel');
+  await expect(phone).toHaveAttribute('autocomplete', 'tel');
+  await expect(phone).toHaveAttribute('maxlength', '16');
+  await phone.pressSequentially('7814565599');
+  await expect(phone).toHaveValue('(781) 456-5599');
+  await phone.press('Backspace');
+  await expect(phone).toHaveValue('(781) 456-559');
+  await phone.fill('');
+  await phone.evaluate((el) => {
+    const dt = new DataTransfer();
+    dt.setData('text', '+1 (781) 456-5599');
+    el.dispatchEvent(
+      new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }),
+    );
+  });
+  await expect(phone).toHaveValue('(781) 456-5599');
+  for (const [id, max] of [
+    ['q-name', '100'],
+    ['q-town', '80'],
+    ['q-size', '100'],
+    ['q-email', '254'],
+    ['q-notes', '1000'],
+  ]) {
+    await expect(page.locator(`#${id}`)).toHaveAttribute('maxlength', max);
+  }
+  await page.locator('#q-name').fill('Sam Rivera');
+  await page.locator('#q-town').fill('Reading');
+  await page.getByRole('button', { name: 'Request a free estimate' }).last().click();
+  await expect(page.getByTestId('quote-success')).toBeVisible();
+  await expect.poll(() => payloads.length).toBe(1);
+  expect(payloads[0]).toMatchObject({ phone: '(781) 456-5599', phoneE164: '+17814565599' });
 });

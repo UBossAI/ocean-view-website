@@ -5,6 +5,9 @@
     FIELD_ORDER,
     buildPayload,
     emptyValues,
+    LIMITS,
+    caretAfterDigits,
+    formatPhone,
     isSpam,
     validateQuote,
     type QuoteErrors,
@@ -69,6 +72,35 @@
       reportError(error, { where: 'quote_form' });
       trackEvent('form_submit_error');
     }
+  }
+
+  function onPhoneInput(e: Event) {
+    const el = e.currentTarget as HTMLInputElement;
+    // Count digits left of the caret, reformat, then restore the caret after the same digit.
+    const caret = el.selectionStart ?? el.value.length;
+    const digitsBefore = el.value.slice(0, caret).replace(/\D/g, '').length;
+    const raw = el.value.slice(0, caret);
+    const hadCountryCode = raw.replace(/\D/g, '').startsWith('1');
+    const formatted = formatPhone(el.value);
+    values.phone = formatted;
+    el.value = formatted;
+    const n = Math.min(
+      hadCountryCode ? digitsBefore - 1 : digitsBefore,
+      formatted.replace(/\D/g, '').length,
+    );
+    const pos = caretAfterDigits(formatted, n);
+    el.setSelectionRange(pos, pos);
+  }
+
+  function onPhonePaste(e: ClipboardEvent) {
+    // maxlength would clip "+1 (781) 456-5599", so format the pasted text ourselves.
+    e.preventDefault();
+    const el = e.currentTarget as HTMLInputElement;
+    const text = e.clipboardData?.getData('text') ?? '';
+    const formatted = formatPhone(text);
+    values.phone = formatted;
+    el.value = formatted;
+    el.setSelectionRange(formatted.length, formatted.length);
   }
 
   function focusField(field: QuoteField) {
@@ -151,6 +183,7 @@
           name="name"
           type="text"
           autocomplete="name"
+          maxlength={LIMITS.name}
           required
           bind:value={values.name}
           aria-invalid={errors.name ? 'true' : undefined}
@@ -168,8 +201,12 @@
           type="tel"
           inputmode="tel"
           autocomplete="tel"
+          maxlength={LIMITS.phone}
           required
-          bind:value={values.phone}
+          value={values.phone}
+          oninput={onPhoneInput}
+          onpaste={onPhonePaste}
+          onblur={() => (values.phone = formatPhone(values.phone))}
           aria-invalid={errors.phone ? 'true' : undefined}
           aria-describedby={errors.phone ? 'err-phone' : undefined}
           class={input}
@@ -185,6 +222,7 @@
           type="text"
           placeholder="e.g. Stoneham or 02180"
           autocomplete="address-level2"
+          maxlength={LIMITS.town}
           required
           bind:value={values.town}
           aria-invalid={errors.town ? 'true' : undefined}
@@ -226,10 +264,13 @@
           id="q-size"
           name="size"
           type="text"
-          aria-describedby="q-size-hint"
+          maxlength={LIMITS.size}
+          aria-invalid={errors.size ? 'true' : undefined}
+          aria-describedby={errors.size ? 'q-size-hint err-size' : 'q-size-hint'}
           bind:value={values.size}
           class={input}
         />
+        {#if errors.size}<p id="err-size" class={errorText}>{errors.size}</p>{/if}
       </div>
 
       <div>
@@ -240,6 +281,7 @@
           type="email"
           inputmode="email"
           autocomplete="email"
+          maxlength={LIMITS.email}
           bind:value={values.email}
           aria-invalid={errors.email ? 'true' : undefined}
           aria-describedby={errors.email ? 'err-email' : undefined}
@@ -258,8 +300,16 @@
 
       <div>
         <label for="q-notes" class="font-medium text-slate">Notes (optional)</label>
-        <textarea id="q-notes" name="notes" rows="4" bind:value={values.notes} class={input}
-        ></textarea>
+        <textarea
+          id="q-notes"
+          name="notes"
+          rows="4"
+          maxlength={LIMITS.notes}
+          bind:value={values.notes}
+          aria-invalid={errors.notes ? 'true' : undefined}
+          aria-describedby={errors.notes ? 'err-notes' : undefined}
+          class={input}></textarea>
+        {#if errors.notes}<p id="err-notes" class={errorText}>{errors.notes}</p>{/if}
       </div>
 
       <!-- Honeypot: hidden from people and assistive tech; bots tend to fill it. -->
@@ -269,6 +319,7 @@
           id="q-website"
           name="website"
           type="text"
+          maxlength="100"
           tabindex="-1"
           autocomplete="off"
           bind:value={values.website}

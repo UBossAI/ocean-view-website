@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  LIMITS,
   buildPayload,
+  caretAfterDigits,
+  formatPhone,
+  sanitizeText,
+  toE164,
   emptyValues,
   isSpam,
   phoneDigits,
@@ -103,5 +108,119 @@ describe('town or ZIP', () => {
     const named = buildPayload({ ...valid(), town: 'Reading' });
     expect(named.town).toBe('Reading');
     expect(named.resolvedTown).toBeUndefined();
+  });
+});
+
+describe('phone formatting', () => {
+  it('formats progressively as the visitor types', () => {
+    expect(formatPhone('7')).toBe('7');
+    expect(formatPhone('781')).toBe('781');
+    expect(formatPhone('7814')).toBe('(781) 4');
+    expect(formatPhone('781456')).toBe('(781) 456');
+    expect(formatPhone('7814565')).toBe('(781) 456-5');
+    expect(formatPhone('7814565599')).toBe('(781) 456-5599');
+  });
+
+  it('is stable on already formatted text, so backspacing never fights the formatter', () => {
+    expect(formatPhone('(781) 456-5599')).toBe('(781) 456-5599');
+    expect(formatPhone('(781) 456-559')).toBe('(781) 456-559');
+    expect(formatPhone('(781) 456-')).toBe('(781) 456');
+    expect(formatPhone('(781) ')).toBe('781');
+    expect(formatPhone('')).toBe('');
+  });
+
+  it('strips a pasted or autofilled country code and punctuation', () => {
+    expect(formatPhone('+1 781 456 5599')).toBe('(781) 456-5599');
+    expect(formatPhone('+1 (781) 456-5599')).toBe('(781) 456-5599');
+    expect(formatPhone('1-781-456-5599')).toBe('(781) 456-5599');
+    expect(formatPhone('781.456.5599')).toBe('(781) 456-5599');
+    expect(formatPhone('abc')).toBe('');
+  });
+
+  it('never exceeds 10 digits', () => {
+    expect(formatPhone('78145655991234')).toBe('(781) 456-5599');
+  });
+
+  it('keeps the caret after the same digit', () => {
+    expect(caretAfterDigits('(781) 456-5599', 0)).toBe(0);
+    expect(caretAfterDigits('(781) 456-5599', 3)).toBe(4);
+    expect(caretAfterDigits('(781) 456-5599', 4)).toBe(7);
+    expect(caretAfterDigits('(781) 456-5599', 10)).toBe(14);
+    expect(caretAfterDigits('781', 3)).toBe(3);
+  });
+
+  it('requires exactly 10 US digits and builds E.164', () => {
+    expect(toE164('+1 781 456 5599')).toBe('+17814565599');
+    expect(toE164('(781) 456-5599')).toBe('+17814565599');
+    expect(toE164('781456559')).toBeUndefined();
+    expect(toE164('78145655990')).toBeUndefined();
+    expect(validateQuote({ ...valid(), phone: '(781) 456-559' }).phone).toBeTruthy();
+    expect(validateQuote({ ...valid(), phone: '78145655991' }).phone).toBeTruthy();
+    expect(validateQuote({ ...valid(), phone: '+1 781 456 5599' }).phone).toBeUndefined();
+  });
+
+  it('puts the formatted number and E.164 in the payload', () => {
+    const p = buildPayload({ ...valid(), phone: '+1 781 456 5599' });
+    expect(p.phone).toBe('(781) 456-5599');
+    expect(p.phoneE164).toBe('+17814565599');
+  });
+});
+
+describe('sanitizeText and limits', () => {
+  it('trims, collapses whitespace and strips control characters and null bytes', () => {
+    expect(sanitizeText('  Sam \u0000 Rivera\u0007  ')).toBe('Sam Rivera');
+    expect(sanitizeText('a\n\tb')).toBe('a b');
+  });
+
+  it('removes script blocks, tags and stray angle brackets', () => {
+    expect(sanitizeText('Sam<script>alert(1)</script>Rivera')).toBe('SamRivera');
+    expect(sanitizeText('<b>Sam</b> <img src=x onerror=alert(1)>Rivera')).toBe('Sam Rivera');
+    expect(sanitizeText('5 < 10 > 2')).toBe('5 10 2');
+    expect(sanitizeText('javascript:alert(1)')).toBe('alert(1)');
+    expect(sanitizeText('<<script>script>x')).not.toMatch(/[<>]/);
+  });
+
+  it('keeps line breaks for notes but limits blank lines', () => {
+    expect(sanitizeText('a\r\nb\n\n\n\nc  d', { multiline: true })).toBe('a\nb\n\nc d');
+    expect(sanitizeText('x\u0000y', { multiline: true })).toBe('xy');
+  });
+
+  it('exposes the hard limits', () => {
+    expect(LIMITS).toMatchObject({ name: 100, town: 80, size: 100, email: 254, notes: 1000 });
+  });
+
+  it('rejects over-limit values and rebuilds nothing past the caps', () => {
+    expect(validateQuote({ ...valid(), name: 'a'.repeat(101) }).name).toBeTruthy();
+    expect(validateQuote({ ...valid(), town: 'a'.repeat(81) }).town).toBeTruthy();
+    expect(validateQuote({ ...valid(), size: 'a'.repeat(101) }).size).toBeTruthy();
+    expect(validateQuote({ ...valid(), notes: 'a'.repeat(1001) }).notes).toBeTruthy();
+    const longEmail = `${'a'.repeat(250)}@x.com`;
+    expect(validateQuote({ ...valid(), email: longEmail }).email).toBeTruthy();
+    expect(validateQuote({ ...valid(), notes: 'a'.repeat(1000) }).notes).toBeUndefined();
+    const p = buildPayload({ ...valid(), notes: 'a'.repeat(5000), size: 'b'.repeat(500) });
+    expect(p.notes).toHaveLength(1000);
+    expect(p.size).toHaveLength(100);
+  });
+
+  it('sanitizes every text field in the payload', () => {
+    const p = buildPayload({
+      ...valid(),
+      name: '<b>Sam</b>\u0000',
+      town: '<i>Reading</i>',
+      size: '<script>x</script>20x15',
+      email: 'sam@example.com',
+      notes: 'Hi <script>alert(1)</script>there\u0000',
+    });
+    expect(p.name).toBe('Sam');
+    expect(p.town).toBe('Reading');
+    expect(p.size).toBe('20x15');
+    expect(p.notes).toBe('Hi there');
+  });
+
+  it('only accepts known project types, budgets and timelines', () => {
+    expect(validateQuote({ ...valid(), projectType: 'Drainage' }).projectType).toBeTruthy();
+    const p = buildPayload({ ...valid(), budget: 'free stuff', timeline: '<x>' });
+    expect(p.budget).toBeUndefined();
+    expect(p.timeline).toBeUndefined();
   });
 });
