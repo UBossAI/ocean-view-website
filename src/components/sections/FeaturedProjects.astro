@@ -1,13 +1,23 @@
 ---
-import { featuredProjects } from '../../config/projects';
+import { featuredProjects, type ProjectPhoto } from '../../config/projects';
 import { getPhoto } from '../../lib/photos';
 import Photo from '../ui/Photo.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
 
+const withPhoto = (p: ProjectPhoto) => ({
+  ...getPhoto(p.name),
+  style: [
+    p.position && `object-position:${p.position}`,
+    p.zoom && `transform:scale(${p.zoom})`,
+    p.origin && `transform-origin:${p.origin}`,
+  ]
+    .filter(Boolean)
+    .join(';'),
+});
 const projects = featuredProjects.map((p) => ({
   ...p,
-  coverPhoto: getPhoto(p.cover),
-  supportPhotos: p.supporting.map(getPhoto),
+  coverPhoto: withPhoto(p.cover),
+  supportPhotos: p.supporting.map(withPhoto),
 }));
 ---
 
@@ -26,6 +36,7 @@ const projects = featuredProjects.map((p) => ({
             <Photo
               src={p.coverPhoto.src}
               alt={p.coverPhoto.alt}
+              style={p.coverPhoto.style}
               sizes="(min-width: 1152px) 370px, (min-width: 768px) 33vw, 100vw"
               class="h-full w-full object-cover"
             />
@@ -36,6 +47,7 @@ const projects = featuredProjects.map((p) => ({
                 <Photo
                   src={s.src}
                   alt={s.alt}
+                  style={s.style}
                   widths={[300, 480, 800]}
                   sizes="(min-width: 768px) 17vw, 50vw"
                   class="h-full w-full object-cover"

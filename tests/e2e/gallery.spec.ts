@@ -14,3 +14,15 @@ test('gallery is grouped by job type in service order and lazy-loaded', async ({
     await expect(img).toHaveAttribute('loading', 'lazy');
   }
 });
+
+test('no gallery group leaves a half-empty row on desktop', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'desktop only');
+  await page.goto('/');
+  for (const group of await page.locator('#gallery [data-gallery-group]').all()) {
+    const n = await group.locator('li').count();
+    const cols = await group
+      .locator('ul')
+      .evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length);
+    expect(n % cols, `${n} items in ${cols} columns`).toBe(0);
+  }
+});

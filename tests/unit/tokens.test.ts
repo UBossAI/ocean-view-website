@@ -9,6 +9,7 @@ describe('design tokens', () => {
     slate: '#2f3a40',
     granite: '#8c7b6b',
     fieldstone: '#b8a48c',
+    'granite-deep': '#6f5f50',
     mortar: '#d9d3c8',
     limestone: '#f4f1eb',
     white: '#ffffff',

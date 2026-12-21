@@ -17,3 +17,15 @@ test('hero shows the A92 photo eagerly with estimate and call buttons', async ({
     'tel:+17814759595',
   );
 });
+
+test('on a phone the photo, headline and primary CTA fit above the fold', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== 'mobile', 'mobile only');
+  await page.goto('/');
+  const cta = page.getByRole('link', { name: 'Request a free estimate' }).last();
+  const box = await cta.boundingBox();
+  expect(box!.y + box!.height).toBeLessThanOrEqual(844);
+  const img = await page.locator('section[aria-labelledby="hero-title"] img').boundingBox();
+  expect(img!.height).toBeLessThanOrEqual(844 * 0.4);
+});

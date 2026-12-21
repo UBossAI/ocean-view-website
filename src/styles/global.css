@@ -7,6 +7,8 @@
   --color-bluestone: #4f5d66;
   --color-slate: #2f3a40;
   --color-granite: #8c7b6b;
+  /* Text-safe granite: 5.4:1 on limestone, 6.1:1 on white. Use for any small text. */
+  --color-granite-deep: #6f5f50;
   --color-fieldstone: #b8a48c;
   --color-mortar: #d9d3c8;
   --color-limestone: #f4f1eb;
@@ -39,8 +41,13 @@
     font-optical-sizing: auto;
   }
   :focus-visible {
-    outline: 2px solid var(--color-bluestone);
+    outline: 3px solid var(--color-bluestone);
     outline-offset: 3px;
+  }
+  /* On dark backgrounds the focus ring flips to white (bluestone would not show). */
+  .on-dark :focus-visible,
+  footer :focus-visible {
+    outline-color: var(--color-white);
   }
   @media (prefers-reduced-motion: reduce) {
     html {

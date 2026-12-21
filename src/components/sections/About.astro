@@ -1,16 +1,14 @@
 ---
-import { getAiImage } from '../../lib/photos';
+import { getPhoto } from '../../lib/photos';
 import Photo from '../ui/Photo.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
 
-// Optional AI image G2 (tools on bluestone). Desktop side column only; renders nothing if absent.
-const g2 = getAiImage('g2');
+// A finished craftsmanship shot, shown beside the copy on desktop and below it on phones.
+const photo = getPhoto('flagstone-patio-curved-wall.jpg');
 ---
 
 <section id="about" aria-labelledby="about-title" class="border-t border-mortar bg-white">
-  <div
-    class:list={['mx-auto grid max-w-6xl gap-8 px-5 py-section', g2 && 'md:grid-cols-[2fr_1fr]']}
-  >
+  <div class="mx-auto grid max-w-6xl items-center gap-8 px-5 py-section md:grid-cols-2 md:gap-12">
     <div>
       <SectionHeading id="about-title" eyebrow="About" title="Craft you can see" icon="plumb" />
       <!-- TODO: owner bio. Replace this paragraph with the owner's own words. -->
@@ -19,10 +17,13 @@ const g2 = getAiImage('g2');
         walls, walkways, driveways and lawns, and we care about the details you notice every day.
       </p>
     </div>
-    {g2 && (
-      <div class="hidden aspect-[4/5] overflow-hidden md:block">
-        <Photo src={g2} alt="" class="h-full w-full object-cover" sizes="33vw" />
-      </div>
-    )}
+    <div class="aspect-[4/3] overflow-hidden">
+      <Photo
+        src={photo.src}
+        alt={photo.alt}
+        sizes="(min-width: 1152px) 560px, (min-width: 768px) 50vw, 100vw"
+        class="h-full w-full object-cover"
+      />
+    </div>
   </div>
 </section>
