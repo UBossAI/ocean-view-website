@@ -1,0 +1,29 @@
+---
+import { getPhoto } from '../../lib/photos';
+import Photo from '../ui/Photo.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+
+// A finished craftsmanship shot, shown beside the copy on desktop and below it on phones.
+const photo = getPhoto('flagstone-patio-curved-wall.jpg');
+---
+
+<section id="about" aria-labelledby="about-title" class="border-t border-mortar bg-white">
+  <div class="mx-auto grid max-w-6xl items-center gap-8 px-5 py-section md:grid-cols-2 md:gap-12">
+    <div>
+      <SectionHeading id="about-title" eyebrow="About" title="Craft you can see" icon="plumb" />
+      <!-- TODO: owner bio. Replace this paragraph with the owner's own words. -->
+      <p class="max-w-prose text-bluestone">
+        Ocean View is a landscape construction company based in Revere, MA. We build patios, stone
+        walls, walkways, driveways and lawns, and we care about the details you notice every day.
+      </p>
+    </div>
+    <div class="aspect-[4/3] overflow-hidden">
+      <Photo
+        src={photo.src}
+        alt={photo.alt}
+        sizes="(min-width: 1152px) 560px, (min-width: 768px) 50vw, 100vw"
+        class="h-full w-full object-cover"
+      />
+    </div>
+  </div>
+</section>

@@ -1,0 +1,13 @@
+---
+import { business } from '../../config/business';
+import SectionHeading from '../ui/SectionHeading.astro';
+---
+
+<section id="service-area" aria-labelledby="area-title" class="mx-auto max-w-6xl px-5 py-section">
+  <SectionHeading id="area-title" eyebrow="Service area" title="Serving Revere and nearby towns" />
+  <ul class="grid max-w-2xl grid-cols-2 gap-x-6 gap-y-2 text-bluestone sm:grid-cols-3">
+    {business.towns.map((t) => (
+      <li>{t}</li>
+    ))}
+  </ul>
+</section>

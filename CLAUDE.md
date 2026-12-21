@@ -25,10 +25,19 @@ Stack: Astro (static) + TypeScript strict + Tailwind v4 + Svelte (quote form onl
 - Real job photos only. Max 3 AI images, never passed off as client work.
 - Towns: Stoneham, Wakefield, Winchester, Burlington, Tewksbury, Lynnfield, Wilmington, Reading, Andover.
 
+## Accessibility: ADA / WCAG 2.2 Level AA (every PR)
+
+- Text contrast >= 4.5:1 (3:1 for large text and UI boundaries). Use `text-granite-deep` (not `granite`) for small text on light backgrounds; `granite` is for non-text accents only.
+- Decorative SVGs are `aria-hidden="true"`. Strict heading order (`h1` -> `h2` -> `h3`), meaningful `alt` text.
+- Visible high-contrast `:focus-visible` outline on every link, button and control (white on dark backgrounds).
+- Do not add any third-party ADA overlay widget.
+- PR 3: skip link and landmarks; Target Size (Minimum) SC 2.5.8 (controls >= 24x24px, aim >= 44x44px on mobile); Focus Not Obscured SC 2.4.11 (the sticky `MobileCallBar` must never cover a focused input, pill or submit button, so use `scroll-margin-bottom` and bottom padding); keyboard operation of the chips and pills with `aria-pressed` or radio semantics; form semantics (`<label>` on every field, `<fieldset>`/`<legend>` for groups, `aria-invalid`, `aria-describedby` for errors, an `aria-live="polite"` status region, correct `autocomplete`); `prefers-reduced-motion`.
+- PR 4: automated `@axe-core/playwright` test in CI for `wcag2a`, `wcag2aa` and `wcag22aa` at 1280x800 and 390x844, with zero serious or critical violations.
+
 ## PR status
 
-- [ ] PR 1: Foundation and config (ENG-131, issue #2)
-- [ ] PR 2: All visual sections with real photos
+- [x] PR 1: Foundation and config (ENG-131, merged)
+- [ ] PR 2: All visual sections with real photos (ENG-132, issue #4, PR #5, in review)
 - [ ] PR 3: Quote form and sticky mobile call/text bar
 - [ ] PR 4: SEO, Open Graph and preview deploy
 

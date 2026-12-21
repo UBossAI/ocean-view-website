@@ -1,0 +1,37 @@
+---
+import { services } from '../../config/services';
+import { getPhoto } from '../../lib/photos';
+import Photo from '../ui/Photo.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+
+// Card photos, in the locked service order.
+const cardPhotos = [
+  'outdoor-kitchen-island-pavers.jpg',
+  'front-entry-stone-walls-steps.jpg',
+  'gray-paver-driveway.jpg',
+  'front-yard-turf-flagstone.jpg',
+];
+const cards = services.map((s, i) => ({ ...s, photo: getPhoto(cardPhotos[i]) }));
+---
+
+<section id="services" aria-labelledby="services-title" class="mx-auto max-w-6xl px-5 py-section">
+  <SectionHeading id="services-title" eyebrow="Services" title="What we build" icon="trowel" />
+  <div class="grid gap-6 md:grid-cols-2">
+    {cards.map((c, i) => (
+      <article class="border border-mortar bg-white" data-service={c.id}>
+        <div class:list={['overflow-hidden', i < 2 ? 'aspect-[4/3]' : 'aspect-[16/10]']}>
+          <Photo
+            src={c.photo.src}
+            alt={c.photo.alt}
+            sizes="(min-width: 1152px) 560px, (min-width: 768px) 50vw, 100vw"
+            class="h-full w-full object-cover"
+          />
+        </div>
+        <div class="p-5">
+          <h3 class:list={[i < 2 ? 'text-2xl' : 'text-xl']}>{c.title}</h3>
+          <p class="mt-2 text-bluestone">{c.summary}</p>
+        </div>
+      </article>
+    ))}
+  </div>
+</section>

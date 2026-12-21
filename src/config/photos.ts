@@ -108,7 +108,7 @@ export const photos: readonly PhotoEntry[] = [
     credit,
   },
   {
-    name: 'curved-paver-walkway-border.jpg',
+    name: 'gallery-curved-paver-walkway-border.jpg',
     sourceFolder: 'curved-paver-walkway',
     sourceFile: 'A_Unknown-32.jpeg',
     alt: 'Curved paver walkway with a contrasting border',
@@ -156,10 +156,10 @@ export const photos: readonly PhotoEntry[] = [
     credit,
   },
   {
-    name: 'gallery-pool-paver-surround.jpg',
+    name: 'gallery-pool-patio-fire-pit-cabana.jpg',
     sourceFolder: 'pool-patio-cabana-fence',
-    sourceFile: 'A_Unknown-17.jpeg',
-    alt: 'Swimming pool with a paver surround',
+    sourceFile: 'A_Unknown-16.jpeg',
+    alt: 'Paver pool patio with a stone fire pit, cabana and white fence',
     category: 'patios',
     credit,
   },
@@ -217,6 +217,14 @@ export const photos: readonly PhotoEntry[] = [
     sourceFile: 'A_Unknown-46.jpeg',
     alt: 'Clean turf lawn with a curved stone edge',
     category: 'turf',
+    credit,
+  },
+  {
+    name: 'gallery-front-walk-paver-steps.jpg',
+    sourceFolder: 'front-walk-pavers-stone-steps',
+    sourceFile: 'M_Unknown-9.jpeg',
+    alt: 'Curved paver front walk leading to stone steps and the front door',
+    category: 'walkways',
     credit,
   },
 ];

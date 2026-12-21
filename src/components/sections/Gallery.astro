@@ -1,0 +1,46 @@
+---
+import { photos } from '../../config/photos';
+import { services } from '../../config/services';
+import { getPhoto } from '../../lib/photos';
+import Photo from '../ui/Photo.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+
+// Gallery photos are the "gallery-*" entries, grouped in service order.
+const groups = services
+  .map((s) => ({
+    ...s,
+    items: photos
+      .filter((p) => p.name.startsWith('gallery-') && p.category === s.id)
+      .map((p) => getPhoto(p.name)),
+  }))
+  .filter((g) => g.items.length > 0);
+---
+
+<section id="gallery" aria-labelledby="gallery-title" class="border-t border-mortar bg-white">
+  <div class="mx-auto max-w-6xl px-5 py-section">
+    <SectionHeading id="gallery-title" eyebrow="Gallery" title="More of our work" />
+    {groups.map((g) => (
+      <div class="mb-10 last:mb-0" data-gallery-group={g.id}>
+        <h3 class="mb-4 text-xl">{g.title}</h3>
+        <ul
+          class:list={[
+            'grid grid-cols-1 gap-3 sm:grid-cols-2',
+            g.items.length % 3 === 0 ? 'md:grid-cols-3' : 'md:grid-cols-2',
+          ]}
+        >
+          {g.items.map((p) => (
+            <li class="aspect-[4/3] overflow-hidden">
+              <Photo
+                src={p.src}
+                alt={p.alt}
+                widths={[480, 800, 1200]}
+                sizes="(min-width: 1152px) 560px, (min-width: 640px) 50vw, 100vw"
+                class="h-full w-full object-cover"
+              />
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+</section>

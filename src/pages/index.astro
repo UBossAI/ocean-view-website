@@ -1,14 +1,26 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import SectionHeading from '../components/ui/SectionHeading.astro';
+import Hero from '../components/sections/Hero.astro';
+import IntroStrip from '../components/sections/IntroStrip.astro';
+import Services from '../components/sections/Services.astro';
+import FeaturedProjects from '../components/sections/FeaturedProjects.astro';
+import BeforeAfter from '../components/sections/BeforeAfter.astro';
+import Gallery from '../components/sections/Gallery.astro';
+import Process from '../components/sections/Process.astro';
+import About from '../components/sections/About.astro';
+import ServiceArea from '../components/sections/ServiceArea.astro';
 ---
 
 <BaseLayout>
-  <!-- Foundation shell only. PR 2 replaces this with the composed sections. -->
-  <section class="mx-auto max-w-6xl px-5 py-section">
-    <SectionHeading eyebrow="Ocean View" title="Site preview coming together" icon="plumb" />
-    <p class="max-w-prose text-bluestone">The full page arrives in the next milestone.</p>
-  </section>
+  <Hero />
+  <IntroStrip />
+  <Services />
+  <FeaturedProjects />
+  <BeforeAfter />
+  <Gallery />
+  <Process />
+  <About />
+  <ServiceArea />
   <!-- TODO (PR 3): quote form mounts here. -->
   <div id="quote"></div>
 </BaseLayout>
