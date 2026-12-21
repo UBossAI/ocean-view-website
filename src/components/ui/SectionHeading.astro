@@ -1,0 +1,27 @@
+---
+import Icon from './Icon.astro';
+import type { IconName } from './Icon.astro';
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  icon?: IconName;
+  id?: string;
+}
+const { eyebrow, title, icon, id } = Astro.props;
+---
+
+<header class="mb-8">
+  <div class="flex items-center gap-3 text-bluestone">
+    {icon && <Icon name={icon} />}
+    <p class="text-eyebrow tracking-eyebrow text-granite uppercase">{eyebrow}</p>
+  </div>
+  <h2 id={id} class="mt-3 text-3xl md:text-4xl">
+    {title}
+  </h2>
+  <!-- chisel line: two hairlines 3px apart -->
+  <div class="mt-4 w-16" aria-hidden="true">
+    <div class="h-px bg-mortar"></div>
+    <div class="mt-[3px] h-px bg-mortar"></div>
+  </div>
+</header>

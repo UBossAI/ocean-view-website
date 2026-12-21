@@ -1,0 +1,20 @@
+---
+import { business } from '../config/business';
+import Logo from './ui/Logo.astro';
+---
+
+<header class="border-b border-mortar bg-limestone">
+  <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4">
+    <a href="/" class="text-slate" aria-label={`${business.name} home`}>
+      <Logo />
+    </a>
+    <nav aria-label="Primary" class="flex items-center gap-4 text-sm font-medium">
+      <a href="#quote" class="hidden text-bluestone underline-offset-4 hover:underline sm:inline">
+        Request a free estimate
+      </a>
+      <a href={business.phone.tel} class="text-slate font-semibold">
+        {business.phone.display}
+      </a>
+    </nav>
+  </div>
+</header>
