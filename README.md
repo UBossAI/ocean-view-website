@@ -34,4 +34,4 @@ Copy `.env.example` to `.env`. Variables: `PUBLIC_SITE_URL`, `PUBLIC_SITE_ENV` (
 - Choose a logo (drop SVG into `Logo.astro`)
 - Confirm the four services
 - Owner bio, domain (`PUBLIC_SITE_URL`), form endpoint, privacy and terms pages
-- Put photos in `_source/photos/` (needed for PR 2); confirm `unverified` entries in `src/config/photos.ts`
+- Photos live in `_source/photos/` (git-ignored)

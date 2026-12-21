@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { business } from '../../src/config/business';
 import { services } from '../../src/config/services';
@@ -44,6 +45,16 @@ describe('photo manifest', () => {
     for (const p of photos) {
       expect(p.alt.length).toBeGreaterThan(10);
       expect(p.alt).not.toMatch(/affordable|cheap|budget-friendly/i);
+    }
+  });
+});
+
+describe('photo sources', () => {
+  it('every manifest entry points at a real file in _source/photos', () => {
+    // _source/ is git-ignored, so skip on CI where the originals are absent.
+    if (!existsSync('_source/photos')) return;
+    for (const p of photos) {
+      expect(existsSync(`_source/photos/${p.sourceFolder}/${p.sourceFile}`), p.name).toBe(true);
     }
   });
 });
