@@ -1,0 +1,24 @@
+---
+import { business } from '../../config/business';
+import QuoteForm from '../form/QuoteForm.svelte';
+import SectionHeading from '../ui/SectionHeading.astro';
+
+const endpoint = import.meta.env.PUBLIC_QUOTE_ENDPOINT || '';
+---
+
+<section
+  id="quote"
+  aria-labelledby="quote-title"
+  class="scroll-mt-4 border-t border-mortar bg-limestone"
+>
+  <div class="mx-auto max-w-3xl px-5 py-section">
+    <SectionHeading id="quote-title" eyebrow="Free estimate" title="Request a free estimate" />
+    <QuoteForm
+      client:visible
+      endpoint={endpoint}
+      towns={[...business.towns]}
+      phoneDisplay={business.phone.display}
+      smsHref={business.phone.sms}
+    />
+  </div>
+</section>
