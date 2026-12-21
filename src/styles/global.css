@@ -31,6 +31,13 @@
     color: var(--color-ink);
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    /* Keep focused fields clear of the sticky mobile call bar (WCAG 2.4.11). */
+    scroll-padding-bottom: 6rem;
+  }
+  @media (min-width: 768px) {
+    html {
+      scroll-padding-bottom: 0;
+    }
   }
   h1,
   h2,

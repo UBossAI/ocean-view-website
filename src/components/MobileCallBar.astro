@@ -1,0 +1,22 @@
+---
+import { business } from '../config/business';
+---
+
+<!-- Sticky call/text bar. Phones only; the page body has matching bottom padding. -->
+<nav
+  aria-label="Call or text"
+  class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-2 border-t border-bluestone bg-slate px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:hidden"
+>
+  <a
+    href={business.phone.tel}
+    class="on-dark inline-flex min-h-12 items-center justify-center rounded-[3px] bg-limestone text-base font-semibold text-slate"
+  >
+    Call
+  </a>
+  <a
+    href={business.phone.sms}
+    class="on-dark inline-flex min-h-12 items-center justify-center rounded-[3px] border border-limestone text-base font-semibold text-limestone"
+  >
+    Text
+  </a>
+</nav>

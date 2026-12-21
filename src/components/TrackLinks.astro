@@ -1,0 +1,16 @@
+---
+// Fires monitoring events for the key taps. A no-op unless PUBLIC_MONITORING_ENDPOINT is set.
+---
+
+<script>
+  import { trackEvent } from '../lib/monitoring';
+
+  document.addEventListener('click', (event) => {
+    const link = (event.target as Element | null)?.closest('a[href]');
+    if (!link) return;
+    const href = link.getAttribute('href') ?? '';
+    if (href.startsWith('tel:')) trackEvent('call_tap');
+    else if (href.startsWith('sms:')) trackEvent('text_tap');
+    else if (href === '#quote') trackEvent('estimate_tap');
+  });
+</script>
