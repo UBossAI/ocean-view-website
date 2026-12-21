@@ -1,0 +1,28 @@
+---
+import { getAiImage } from '../../lib/photos';
+import Photo from '../ui/Photo.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+
+// Optional AI image G2 (tools on bluestone). Desktop side column only; renders nothing if absent.
+const g2 = getAiImage('g2');
+---
+
+<section id="about" aria-labelledby="about-title" class="border-t border-mortar bg-white">
+  <div
+    class:list={['mx-auto grid max-w-6xl gap-8 px-5 py-section', g2 && 'md:grid-cols-[2fr_1fr]']}
+  >
+    <div>
+      <SectionHeading id="about-title" eyebrow="About" title="Craft you can see" icon="plumb" />
+      <!-- TODO: owner bio. Replace this paragraph with the owner's own words. -->
+      <p class="max-w-prose text-bluestone">
+        Ocean View is a landscape construction company based in Revere, MA. We build patios, stone
+        walls, walkways, driveways and lawns, and we care about the details you notice every day.
+      </p>
+    </div>
+    {g2 && (
+      <div class="hidden aspect-[4/5] overflow-hidden md:block">
+        <Photo src={g2} alt="" class="h-full w-full object-cover" sizes="33vw" />
+      </div>
+    )}
+  </div>
+</section>

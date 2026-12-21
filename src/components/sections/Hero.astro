@@ -1,0 +1,44 @@
+---
+import { business } from '../../config/business';
+import { getPhoto } from '../../lib/photos';
+import Photo from '../ui/Photo.astro';
+
+const hero = getPhoto('hero-outdoor-living-fire-pit.jpg');
+---
+
+<section aria-labelledby="hero-title" class="md:grid">
+  <div class="aspect-[4/5] overflow-hidden md:col-start-1 md:row-start-1 md:aspect-[16/8]">
+    <Photo
+      src={hero.src}
+      alt={hero.alt}
+      priority
+      sizes="100vw"
+      class="h-full w-full object-cover object-[45%_55%]"
+    />
+  </div>
+  <div class="bg-slate px-5 py-10 text-limestone md:col-start-1 md:row-start-1 md:flex md:items-end md:bg-transparent md:bg-gradient-to-t md:from-slate/95 md:via-slate/70 md:to-transparent md:py-14">
+    <div class="mx-auto w-full max-w-6xl">
+      <p class="text-eyebrow tracking-eyebrow text-fieldstone uppercase">{business.name}</p>
+      <h1 id="hero-title" class="mt-3 max-w-2xl text-4xl !text-limestone md:text-5xl">
+        Stone, paver and landscape construction, built to last
+      </h1>
+      <p class="mt-4 max-w-xl text-mortar">
+        Patios, walls, walkways and lawns for homes in Revere and the towns north of Boston.
+      </p>
+      <div class="mt-7 flex flex-col gap-3 sm:flex-row">
+        <a
+          href="#quote"
+          class="inline-flex min-h-12 items-center justify-center rounded-[3px] border border-limestone bg-limestone px-6 text-sm font-semibold text-slate hover:bg-white"
+        >
+          Request a free estimate
+        </a>
+        <a
+          href={business.phone.tel}
+          class="inline-flex min-h-12 items-center justify-center rounded-[3px] border border-limestone px-6 text-sm font-semibold text-limestone hover:bg-white/10"
+        >
+          Call or text {business.phone.display}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

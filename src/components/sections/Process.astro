@@ -1,0 +1,45 @@
+---
+import { getAiImage } from '../../lib/photos';
+import Photo from '../ui/Photo.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+
+const steps = [
+  {
+    title: 'Send your project details',
+    body: 'Tell us what you have in mind. Photos help, and a few lines are enough.',
+  },
+  { title: 'On-site estimate', body: 'We visit, measure and talk through materials and options.' },
+  { title: 'We build it', body: 'Our crew builds to the plan, and leaves the site clean.' },
+];
+// Optional AI image G1 (mason's hands laying stone). Renders nothing if not supplied.
+const g1 = getAiImage('g1');
+---
+
+<section id="process" aria-labelledby="process-title" class="mx-auto max-w-6xl px-5 py-section">
+  <SectionHeading id="process-title" eyebrow="How it works" title="Our process" icon="level" />
+  <div class:list={['grid gap-8', g1 && 'md:grid-cols-2 md:items-center']}>
+    <ol class="grid gap-6">
+      {steps.map((s, i) => (
+        <li class="flex gap-4 border-t border-mortar pt-5">
+          <span class="font-display text-3xl text-granite" aria-hidden="true">
+            {i + 1}
+          </span>
+          <div>
+            <h3 class="text-xl">{s.title}</h3>
+            <p class="mt-1 text-bluestone">{s.body}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+    {g1 && (
+      <div class="aspect-[4/3] overflow-hidden">
+        <Photo
+          src={g1}
+          alt=""
+          class="h-full w-full object-cover"
+          sizes="(min-width: 768px) 50vw, 100vw"
+        />
+      </div>
+    )}
+  </div>
+</section>

@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { business } from '../../src/config/business';
 import { services } from '../../src/config/services';
@@ -56,5 +56,12 @@ describe('photo sources', () => {
     for (const p of photos) {
       expect(existsSync(`_source/photos/${p.sourceFolder}/${p.sourceFile}`), p.name).toBe(true);
     }
+  });
+});
+
+describe('SOURCES.md', () => {
+  it('lists every photo in the manifest', () => {
+    const md = readFileSync('src/assets/photos/SOURCES.md', 'utf8');
+    for (const p of photos) expect(md, p.name).toContain(p.name);
   });
 });

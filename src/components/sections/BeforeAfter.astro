@@ -1,0 +1,37 @@
+---
+import { getPhoto } from '../../lib/photos';
+import Photo from '../ui/Photo.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+
+const before = getPhoto('blue-house-graded-yard-before.jpg');
+const after = getPhoto('blue-house-paver-patio-stone-wall-after.jpg');
+const pair = [
+  { label: 'Before', photo: before },
+  { label: 'After', photo: after },
+];
+---
+
+<section id="before-after" aria-labelledby="ba-title" class="mx-auto max-w-6xl px-5 py-section">
+  <SectionHeading
+    id="ba-title"
+    eyebrow="Before & after"
+    title="From bare ground to finished patio"
+  />
+  <div class="grid gap-6 md:grid-cols-2">
+    {pair.map(({ label, photo }) => (
+      <figure data-stage={label.toLowerCase()}>
+        <div class="aspect-[4/3] overflow-hidden">
+          <Photo
+            src={photo.src}
+            alt={photo.alt}
+            sizes="(min-width: 1152px) 560px, (min-width: 768px) 50vw, 100vw"
+            class="h-full w-full object-cover"
+          />
+        </div>
+        <figcaption class="mt-3 text-eyebrow tracking-eyebrow text-granite uppercase">
+          {label}
+        </figcaption>
+      </figure>
+    ))}
+  </div>
+</section>

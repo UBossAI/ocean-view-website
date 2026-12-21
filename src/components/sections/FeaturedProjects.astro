@@ -1,0 +1,52 @@
+---
+import { featuredProjects } from '../../config/projects';
+import { getPhoto } from '../../lib/photos';
+import Photo from '../ui/Photo.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+
+const projects = featuredProjects.map((p) => ({
+  ...p,
+  coverPhoto: getPhoto(p.cover),
+  supportPhotos: p.supporting.map(getPhoto),
+}));
+---
+
+<section id="projects" aria-labelledby="projects-title" class="border-t border-mortar bg-white">
+  <div class="mx-auto max-w-6xl px-5 py-section">
+    <SectionHeading
+      id="projects-title"
+      eyebrow="Featured projects"
+      title="Recent work"
+      icon="chisel"
+    />
+    <div class="grid gap-10 md:grid-cols-3">
+      {projects.map((p) => (
+        <article data-project={p.title}>
+          <div class="aspect-[4/3] overflow-hidden">
+            <Photo
+              src={p.coverPhoto.src}
+              alt={p.coverPhoto.alt}
+              sizes="(min-width: 1152px) 370px, (min-width: 768px) 33vw, 100vw"
+              class="h-full w-full object-cover"
+            />
+          </div>
+          <div class="mt-2 grid grid-cols-2 gap-2">
+            {p.supportPhotos.map((s) => (
+              <div class="aspect-[4/3] overflow-hidden">
+                <Photo
+                  src={s.src}
+                  alt={s.alt}
+                  widths={[300, 480, 800]}
+                  sizes="(min-width: 768px) 17vw, 50vw"
+                  class="h-full w-full object-cover"
+                />
+              </div>
+            ))}
+          </div>
+          <h3 class="mt-5 text-2xl">{p.title}</h3>
+          <p class="mt-2 text-bluestone">{p.caption}</p>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
