@@ -1,0 +1,41 @@
+---
+import '../styles/global.css';
+import { business } from '../config/business';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const {
+  title = business.name,
+  description = `${business.name}: stone, paver and landscape construction in Revere, MA.`,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- Preview protection. TODO (PR 4): flip on PUBLIC_SITE_ENV=production. -->
+    <meta name="robots" content="noindex, nofollow" />
+  </head>
+  <body class="bg-limestone text-ink">
+    <a
+      href="#main"
+      class="focus:bg-slate focus:text-limestone sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2"
+    >
+      Skip to content
+    </a>
+    <Header />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

@@ -1,0 +1,36 @@
+---
+export type IconName = 'trowel' | 'chisel' | 'level' | 'plumb';
+
+interface Props {
+  name: IconName;
+  size?: number;
+  class?: string;
+}
+const { name, size = 30, class: extra = '' } = Astro.props;
+
+// Simple 32x32 line icons, 1.5px stroke, currentColor.
+const paths: Record<IconName, string> = {
+  trowel: 'M5 27 L12 20 M12 20 L8 12 L20 4 L27 15 L19 22 Z',
+  chisel: 'M6 26 L14 18 M14 18 L12 14 L24 4 L28 8 L18 20 Z',
+  level: 'M3 12 H29 V20 H3 Z M16 12 V20 M11 16 H13 M19 16 H21',
+  plumb: 'M10 4 H22 M16 4 V12 M16 12 L11 24 L16 29 L21 24 Z',
+};
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 32 32"
+  width={size}
+  height={size}
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  focusable="false"
+  class={extra}
+  data-icon={name}
+>
+  <path d={paths[name]}></path>
+</svg>

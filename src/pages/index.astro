@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHeading from '../components/ui/SectionHeading.astro';
+---
+
+<BaseLayout>
+  <!-- Foundation shell only. PR 2 replaces this with the composed sections. -->
+  <section class="mx-auto max-w-6xl px-5 py-section">
+    <SectionHeading eyebrow="Ocean View" title="Site preview coming together" icon="plumb" />
+    <p class="max-w-prose text-bluestone">The full page arrives in the next milestone.</p>
+  </section>
+  <!-- TODO (PR 3): quote form mounts here. -->
+  <div id="quote"></div>
+</BaseLayout>

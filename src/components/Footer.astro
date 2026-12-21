@@ -1,0 +1,40 @@
+---
+import { business } from '../config/business';
+import Logo from './ui/Logo.astro';
+---
+
+<footer class="stone-texture bg-slate text-limestone">
+  <div class="mx-auto grid max-w-6xl gap-8 px-5 py-12 md:grid-cols-3">
+    <div>
+      <Logo />
+      <p class="mt-3 text-sm text-mortar">{business.credential}</p>
+      <p class="mt-1 text-sm text-mortar">
+        Based in {business.basedIn.locality}, {business.basedIn.region}
+      </p>
+    </div>
+    <div class="text-sm">
+      <p class="text-eyebrow tracking-eyebrow text-fieldstone uppercase">Contact</p>
+      <p class="mt-3">
+        <a href={business.phone.tel} class="font-semibold underline-offset-4 hover:underline">
+          Call {business.phone.display}
+        </a>
+      </p>
+      <p class="mt-1">
+        <a href={business.phone.sms} class="underline-offset-4 hover:underline">
+          Text us
+        </a>
+      </p>
+    </div>
+    <div class="text-sm">
+      <p class="text-eyebrow tracking-eyebrow text-fieldstone uppercase">Towns served</p>
+      <p class="mt-3 text-mortar">{business.towns.join(', ')}</p>
+    </div>
+  </div>
+  <div class="border-t border-bluestone">
+    <div class="mx-auto flex max-w-6xl flex-wrap gap-x-6 gap-y-1 px-5 py-4 text-xs text-fieldstone">
+      <!-- TODO: link privacy policy and terms once those pages exist (A2P compliance). -->
+      <span>Privacy policy (coming soon)</span>
+      <span>Terms (coming soon)</span>
+    </div>
+  </div>
+</footer>
