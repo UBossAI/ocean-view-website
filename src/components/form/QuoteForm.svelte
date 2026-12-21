@@ -11,7 +11,7 @@
     type QuoteField,
   } from './validate';
   import { submitQuote } from './submit';
-  import { resolveZip } from './zip';
+  import { formatZip } from './zip';
   import { reportError, trackEvent } from '../../lib/monitoring';
 
   interface Props {
@@ -29,7 +29,7 @@
   let successHeading = $state<HTMLElement>();
 
   const stubMode = $derived(!endpoint);
-  const resolvedTown = $derived(resolveZip(values.town));
+  const resolvedTown = $derived(formatZip(values.town));
 
   function onStart() {
     if (started) return;
@@ -192,7 +192,7 @@
           class={input}
         />
         <p id="q-town-hint" aria-live="polite" class="mt-1 min-h-5 text-sm text-granite-deep">
-          {resolvedTown ? `${resolvedTown}, MA` : ''}
+          {resolvedTown ?? ''}
         </p>
         {#if errors.town}<p id="err-town" class={errorText}>{errors.town}</p>{/if}
       </div>

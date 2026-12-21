@@ -6,7 +6,7 @@ import {
   phoneDigits,
   validateQuote,
 } from '../../src/components/form/validate';
-import { resolveZip, ZIP_TO_TOWN } from '../../src/components/form/zip';
+import { formatZip, resolveZip, ZIP_TO_TOWN } from '../../src/components/form/zip';
 import { business } from '../../src/config/business';
 
 const valid = () => ({
@@ -60,9 +60,9 @@ describe('honeypot and payload', () => {
 
 describe('town or ZIP', () => {
   it('resolves known MA ZIPs, including ZIP+4 and padding', () => {
-    expect(resolveZip('02151')).toBe('Revere');
-    expect(resolveZip(' 02180 ')).toBe('Stoneham');
-    expect(resolveZip('01810-1234')).toBe('Andover');
+    expect(formatZip('02151')).toBe('Revere, MA');
+    expect(formatZip(' 02180 ')).toBe('Stoneham, MA');
+    expect(formatZip('01810-1234')).toBe('Andover, MA');
   });
 
   it('returns nothing for free text, unknown or malformed ZIPs', () => {
@@ -72,8 +72,22 @@ describe('town or ZIP', () => {
     expect(resolveZip('021511')).toBeUndefined();
   });
 
+  it('resolves South Coast MA and southern NH ZIPs', () => {
+    expect(formatZip('02743')).toBe('Acushnet, MA');
+    expect(resolveZip('02743')).toEqual({ town: 'Acushnet', state: 'MA' });
+    expect(formatZip('03079')).toBe('Salem, NH');
+    expect(resolveZip('03079')).toEqual({ town: 'Salem', state: 'NH' });
+  });
+
+  it('covers a full MA and NH ZIP set and nothing outside them', () => {
+    const all = [...ZIP_TO_TOWN.values()];
+    expect(all.filter((m) => m.state === 'MA').length).toBeGreaterThan(600);
+    expect(all.filter((m) => m.state === 'NH').length).toBeGreaterThan(250);
+    expect(formatZip('10001')).toBeUndefined();
+  });
+
   it('covers every service-area town', () => {
-    const covered = new Set(Object.values(ZIP_TO_TOWN));
+    const covered = new Set([...ZIP_TO_TOWN.values()].map((m) => m.town));
     for (const town of business.towns) expect(covered.has(town)).toBe(true);
   });
 
@@ -85,7 +99,7 @@ describe('town or ZIP', () => {
   it('sends the raw input and the resolved town', () => {
     const zip = buildPayload({ ...valid(), town: ' 02151 ' });
     expect(zip.town).toBe('02151');
-    expect(zip.resolvedTown).toBe('Revere');
+    expect(zip.resolvedTown).toBe('Revere, MA');
     const named = buildPayload({ ...valid(), town: 'Reading' });
     expect(named.town).toBe('Reading');
     expect(named.resolvedTown).toBeUndefined();

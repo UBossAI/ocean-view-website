@@ -1,5 +1,5 @@
 /** Quote form validation. Plain TypeScript so it is easy to test. */
-import { resolveZip } from './zip';
+import { formatZip } from './zip';
 
 export interface QuoteValues {
   projectType: string;
@@ -58,7 +58,7 @@ export interface QuotePayload {
   phone: string;
   /** Exactly what the visitor typed (town name or ZIP). */
   town: string;
-  /** Town resolved from a recognised MA ZIP, if any. */
+  /** Place resolved from a recognised MA/NH ZIP, e.g. "Revere, MA", if any. */
   resolvedTown?: string;
   budget?: string;
   size?: string;
@@ -75,7 +75,7 @@ export function buildPayload(v: QuoteValues, now: Date = new Date()): QuotePaylo
     name: v.name.trim(),
     phone: v.phone.trim(),
     town: v.town.trim(),
-    resolvedTown: resolveZip(v.town),
+    resolvedTown: formatZip(v.town),
     budget: opt(v.budget),
     size: opt(v.size),
     email: opt(v.email),

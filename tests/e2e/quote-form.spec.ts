@@ -105,6 +105,10 @@ test('town or ZIP: no native datalist, resolves a MA ZIP in a live region', asyn
   await expect(hint).toHaveText('Revere, MA');
   await town.fill('99999');
   await expect(hint).toHaveText('');
+  await town.fill('03079');
+  await expect(hint).toHaveText('Salem, NH');
+  await town.fill('02743');
+  await expect(hint).toHaveText('Acushnet, MA');
 });
 
 test('a ZIP submits and sends both the raw input and the resolved town', async ({ page }) => {
@@ -119,7 +123,7 @@ test('a ZIP submits and sends both the raw input and the resolved town', async (
   await expect(page.getByTestId('quote-success')).toBeVisible();
   const payload = logs.join('\n');
   expect(payload).toContain('town: 02151');
-  expect(payload).toContain('resolvedTown: Revere');
+  expect(payload).toContain('resolvedTown: Revere, MA');
 });
 
 test('an unrecognised ZIP does not block submission', async ({ page }) => {
