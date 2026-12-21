@@ -46,7 +46,7 @@ test('missing required fields show inline errors tied to their inputs', async ({
   ] as const) {
     const field = page.locator(`#${id}`);
     await expect(field).toHaveAttribute('aria-invalid', 'true');
-    await expect(field).toHaveAttribute('aria-describedby', `err-${id.slice(2)}`);
+    await expect(field).toHaveAttribute('aria-describedby', new RegExp(`(^| )err-${id.slice(2)}$`));
   }
   await expect(page.locator('#quote-status')).toContainText('Please fix');
   await expect(page.locator('#q-name')).toBeFocused();
@@ -89,4 +89,45 @@ test('interactive controls are at least 44px tall', async ({ page }) => {
   ]) {
     expect((await loc.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   }
+});
+
+test('town or ZIP: no native datalist, resolves a MA ZIP in a live region', async ({ page }) => {
+  await openForm(page);
+  await chip(page, 'Something else').click();
+  const town = page.locator('#q-town');
+  await expect(town).not.toHaveAttribute('list', /.*/);
+  await expect(page.locator('datalist')).toHaveCount(0);
+  await expect(page.getByText('Town or ZIP code')).toBeVisible();
+  await expect(town).toHaveAttribute('placeholder', 'e.g. Stoneham or 02180');
+  const hint = page.locator('#q-town-hint');
+  await expect(hint).toHaveAttribute('aria-live', 'polite');
+  await town.fill('02151');
+  await expect(hint).toHaveText('Revere, MA');
+  await town.fill('99999');
+  await expect(hint).toHaveText('');
+});
+
+test('a ZIP submits and sends both the raw input and the resolved town', async ({ page }) => {
+  const logs: string[] = [];
+  page.on('console', (m) => logs.push(m.text()));
+  await openForm(page);
+  await chip(page, 'Something else').click();
+  await page.locator('#q-name').fill('Sam Rivera');
+  await page.locator('#q-phone').fill('617-555-0123');
+  await page.locator('#q-town').fill('02151');
+  await page.getByRole('button', { name: 'Request a free estimate' }).last().click();
+  await expect(page.getByTestId('quote-success')).toBeVisible();
+  const payload = logs.join('\n');
+  expect(payload).toContain('town: 02151');
+  expect(payload).toContain('resolvedTown: Revere');
+});
+
+test('an unrecognised ZIP does not block submission', async ({ page }) => {
+  await openForm(page);
+  await chip(page, 'Something else').click();
+  await page.locator('#q-name').fill('Sam Rivera');
+  await page.locator('#q-phone').fill('617-555-0123');
+  await page.locator('#q-town').fill('99999');
+  await page.getByRole('button', { name: 'Request a free estimate' }).last().click();
+  await expect(page.getByTestId('quote-success')).toBeVisible();
 });

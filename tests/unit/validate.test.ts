@@ -6,6 +6,8 @@ import {
   phoneDigits,
   validateQuote,
 } from '../../src/components/form/validate';
+import { resolveZip, ZIP_TO_TOWN } from '../../src/components/form/zip';
+import { business } from '../../src/config/business';
 
 const valid = () => ({
   ...emptyValues(),
@@ -53,5 +55,39 @@ describe('honeypot and payload', () => {
     expect(p.notes).toBeUndefined();
     expect(p).not.toHaveProperty('website');
     expect(p.submittedAt).toBe('2026-01-02T03:04:05.000Z');
+  });
+});
+
+describe('town or ZIP', () => {
+  it('resolves known MA ZIPs, including ZIP+4 and padding', () => {
+    expect(resolveZip('02151')).toBe('Revere');
+    expect(resolveZip(' 02180 ')).toBe('Stoneham');
+    expect(resolveZip('01810-1234')).toBe('Andover');
+  });
+
+  it('returns nothing for free text, unknown or malformed ZIPs', () => {
+    expect(resolveZip('Reading')).toBeUndefined();
+    expect(resolveZip('99999')).toBeUndefined();
+    expect(resolveZip('0215')).toBeUndefined();
+    expect(resolveZip('021511')).toBeUndefined();
+  });
+
+  it('covers every service-area town', () => {
+    const covered = new Set(Object.values(ZIP_TO_TOWN));
+    for (const town of business.towns) expect(covered.has(town)).toBe(true);
+  });
+
+  it('never blocks unrecognised ZIPs or typed names', () => {
+    expect(validateQuote({ ...valid(), town: '99999' })).toEqual({});
+    expect(validateQuote({ ...valid(), town: 'Somewhere Else' })).toEqual({});
+  });
+
+  it('sends the raw input and the resolved town', () => {
+    const zip = buildPayload({ ...valid(), town: ' 02151 ' });
+    expect(zip.town).toBe('02151');
+    expect(zip.resolvedTown).toBe('Revere');
+    const named = buildPayload({ ...valid(), town: 'Reading' });
+    expect(named.town).toBe('Reading');
+    expect(named.resolvedTown).toBeUndefined();
   });
 });

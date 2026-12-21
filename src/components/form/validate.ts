@@ -1,4 +1,6 @@
 /** Quote form validation. Plain TypeScript so it is easy to test. */
+import { resolveZip } from './zip';
+
 export interface QuoteValues {
   projectType: string;
   name: string;
@@ -41,7 +43,7 @@ export function validateQuote(v: QuoteValues): QuoteErrors {
   if (!v.projectType.trim()) errors.projectType = 'Choose the type of project.';
   if (v.name.trim().length < 2) errors.name = 'Enter your name.';
   if (phoneDigits(v.phone).length !== 10) errors.phone = 'Enter a 10-digit phone number.';
-  if (!v.town.trim()) errors.town = 'Enter your town.';
+  if (!v.town.trim()) errors.town = 'Enter your town or ZIP code.';
   if (v.email.trim() && !EMAIL.test(v.email.trim())) errors.email = 'Enter a valid email address.';
   return errors;
 }
@@ -54,7 +56,10 @@ export interface QuotePayload {
   projectType: string;
   name: string;
   phone: string;
+  /** Exactly what the visitor typed (town name or ZIP). */
   town: string;
+  /** Town resolved from a recognised MA ZIP, if any. */
+  resolvedTown?: string;
   budget?: string;
   size?: string;
   email?: string;
@@ -70,6 +75,7 @@ export function buildPayload(v: QuoteValues, now: Date = new Date()): QuotePaylo
     name: v.name.trim(),
     phone: v.phone.trim(),
     town: v.town.trim(),
+    resolvedTown: resolveZip(v.town),
     budget: opt(v.budget),
     size: opt(v.size),
     email: opt(v.email),

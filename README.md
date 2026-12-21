@@ -26,6 +26,7 @@ Copy `.env.example` to `.env`. Variables: `PUBLIC_SITE_URL`, `PUBLIC_SITE_ENV` (
 - The form is a Svelte island (`src/components/form/QuoteForm.svelte`, `client:visible`). Validation lives in `validate.ts`, submission in `submit.ts`.
 - **Stub mode:** with `PUBLIC_QUOTE_ENDPOINT` unset, submitting logs the payload to the browser console and shows the success state, and a small "Preview: form not connected" note appears. Set the variable to an n8n webhook URL and the form POSTs JSON to it (nothing else changes).
 - A hidden honeypot field catches simple spam bots. No file upload in v1: people text yard photos to the business number.
+- "Town or ZIP code" is one free-text field (no native datalist). A static ZIP-to-town map in `src/components/form/zip.ts` shows the resolved town ("Revere, MA") in a polite live region. The payload carries `town` (what was typed) and `resolvedTown` (when the ZIP is known). Unknown ZIPs and typed names never block submission. Extend the map as needed.
 - `MobileCallBar` is a fixed Call/Text bar on phones only; the body has matching bottom padding.
 - **Monitoring** (`src/lib/monitoring.ts`): `trackEvent` and `reportError` do nothing unless `PUBLIC_MONITORING_ENDPOINT` is set (they `console.debug` in dev). Events: `call_tap`, `text_tap`, `estimate_tap`, `form_start`, `form_submit_success`, `form_submit_error`. The build SHA and time are in `<meta name="build">`.
 

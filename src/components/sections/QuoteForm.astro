@@ -16,7 +16,6 @@ const endpoint = import.meta.env.PUBLIC_QUOTE_ENDPOINT || '';
     <QuoteForm
       client:visible
       endpoint={endpoint}
-      towns={[...business.towns]}
       phoneDisplay={business.phone.display}
       smsHref={business.phone.sms}
     />

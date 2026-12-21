@@ -1,0 +1,90 @@
+/**
+ * Static MA ZIP -> town lookup (no external API). Covers Revere, the North
+ * Shore, the Merrimack Valley and Greater Boston. Not exhaustive: an unknown
+ * ZIP simply resolves to nothing and never blocks the form.
+ */
+const GROUPS: Record<string, string[]> = {
+  Revere: ['02151'],
+  Chelsea: ['02150'],
+  Everett: ['02149'],
+  Malden: ['02148'],
+  Medford: ['02155'],
+  Melrose: ['02176'],
+  Saugus: ['01906'],
+  Winthrop: ['02152'],
+  Somerville: ['02143', '02144', '02145'],
+  Cambridge: ['02138', '02139', '02140', '02141', '02142'],
+  Arlington: ['02474', '02475', '02476'],
+  Belmont: ['02478'],
+  Lexington: ['02420', '02421'],
+  Waltham: ['02451', '02452', '02453', '02454'],
+  Watertown: ['02472'],
+  Boston: [
+    '02108',
+    '02109',
+    '02110',
+    '02111',
+    '02113',
+    '02114',
+    '02115',
+    '02116',
+    '02118',
+    '02119',
+    '02120',
+    '02121',
+    '02122',
+    '02124',
+    '02125',
+    '02126',
+    '02127',
+    '02128',
+    '02129',
+    '02130',
+    '02131',
+    '02132',
+    '02134',
+    '02135',
+    '02136',
+    '02199',
+    '02210',
+    '02215',
+  ],
+  Stoneham: ['02180'],
+  Wakefield: ['01880'],
+  Winchester: ['01890'],
+  Woburn: ['01801', '01888'],
+  Burlington: ['01803'],
+  Tewksbury: ['01876'],
+  Lynnfield: ['01940'],
+  Wilmington: ['01887'],
+  Reading: ['01867'],
+  'North Reading': ['01864'],
+  Andover: ['01810', '01812'],
+  'North Andover': ['01845'],
+  Lynn: ['01901', '01902', '01903', '01904', '01905'],
+  Swampscott: ['01907'],
+  Nahant: ['01908'],
+  Peabody: ['01960'],
+  Danvers: ['01923'],
+  Middleton: ['01949'],
+  Salem: ['01970'],
+  Marblehead: ['01945'],
+  Beverly: ['01915'],
+  Lowell: ['01850', '01851', '01852', '01853', '01854'],
+  Billerica: ['01821', '01862', '01865', '01866'],
+  Chelmsford: ['01824'],
+  Bedford: ['01730'],
+  Lawrence: ['01840', '01841', '01842', '01843'],
+  Methuen: ['01844'],
+  Haverhill: ['01830', '01831', '01832', '01833', '01835'],
+};
+
+export const ZIP_TO_TOWN: Readonly<Record<string, string>> = Object.fromEntries(
+  Object.entries(GROUPS).flatMap(([town, zips]) => zips.map((zip) => [zip, town])),
+);
+
+/** "02151" or "02151-1234" -> "Revere"; anything else (including free text) -> undefined. */
+export function resolveZip(input: string): string | undefined {
+  const m = /^(\d{5})(?:-\d{4})?$/.exec(input.trim());
+  return m ? ZIP_TO_TOWN[m[1]] : undefined;
+}

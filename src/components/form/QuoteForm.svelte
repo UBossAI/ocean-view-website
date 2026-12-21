@@ -11,15 +11,15 @@
     type QuoteField,
   } from './validate';
   import { submitQuote } from './submit';
+  import { resolveZip } from './zip';
   import { reportError, trackEvent } from '../../lib/monitoring';
 
   interface Props {
     endpoint?: string;
-    towns: string[];
     phoneDisplay: string;
     smsHref: string;
   }
-  let { endpoint = '', towns, phoneDisplay, smsHref }: Props = $props();
+  let { endpoint = '', phoneDisplay, smsHref }: Props = $props();
 
   let values = $state(emptyValues());
   let errors = $state<QuoteErrors>({});
@@ -29,6 +29,7 @@
   let successHeading = $state<HTMLElement>();
 
   const stubMode = $derived(!endpoint);
+  const resolvedTown = $derived(resolveZip(values.town));
 
   function onStart() {
     if (started) return;
@@ -177,22 +178,22 @@
       </div>
 
       <div>
-        <label for="q-town" class="font-medium text-slate">Town</label>
+        <label for="q-town" class="font-medium text-slate">Town or ZIP code</label>
         <input
           id="q-town"
           name="town"
           type="text"
-          list="q-towns"
+          placeholder="e.g. Stoneham or 02180"
           autocomplete="address-level2"
           required
           bind:value={values.town}
           aria-invalid={errors.town ? 'true' : undefined}
-          aria-describedby={errors.town ? 'err-town' : undefined}
+          aria-describedby={errors.town ? 'q-town-hint err-town' : 'q-town-hint'}
           class={input}
         />
-        <datalist id="q-towns">
-          {#each towns as town (town)}<option value={town}></option>{/each}
-        </datalist>
+        <p id="q-town-hint" aria-live="polite" class="mt-1 min-h-5 text-sm text-granite-deep">
+          {resolvedTown ? `${resolvedTown}, MA` : ''}
+        </p>
         {#if errors.town}<p id="err-town" class={errorText}>{errors.town}</p>{/if}
       </div>
 
