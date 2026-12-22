@@ -38,7 +38,7 @@ Stack: Astro (static) + TypeScript strict + Tailwind v4 + Svelte (quote form onl
 
 - [x] PR 1: Foundation and config (ENG-131, merged)
 - [x] PR 2: All visual sections with real photos (ENG-132, merged)
-- [ ] PR 3: Quote form and sticky mobile call/text bar (ENG-133, issue #6, in review)
-- [ ] PR 4: SEO, Open Graph and preview deploy
+- [x] PR 3: Quote form and sticky mobile call/text bar (ENG-133, merged)
+- [ ] PR 4: SEO, Open Graph and preview deploy (ENG-134, issue #8, in review)
 
 The full prompt is kept locally (untracked) as `ocean-view-website-claude-prompt-4pr.md`.

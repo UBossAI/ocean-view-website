@@ -137,6 +137,7 @@
   <form
     bind:this={form}
     method="post"
+    data-clarity-mask="true"
     action={endpoint || '#quote'}
     novalidate
     onsubmit={onSubmit}

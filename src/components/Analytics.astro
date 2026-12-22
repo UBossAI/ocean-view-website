@@ -1,0 +1,17 @@
+---
+import { analyticsIds } from '../lib/site';
+
+// Off unless PUBLIC_SITE_ENV=production AND an id is set. See README before enabling:
+// do not turn these on until the privacy policy and cookie disclosures are live.
+const { ga4, clarity } = analyticsIds();
+const clarityScript = clarity
+  ? `(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script",${JSON.stringify(clarity)});`
+  : '';
+const gaScript = ga4
+  ? `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',${JSON.stringify(ga4)});`
+  : '';
+---
+
+{ga4 && <script async src={`https://www.googletagmanager.com/gtag/js?id=${ga4}`} is:inline />}
+{ga4 && <script set:html={gaScript} is:inline />}
+{clarity && <script set:html={clarityScript} is:inline />}

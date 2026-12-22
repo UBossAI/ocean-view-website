@@ -1,0 +1,39 @@
+---
+import { getImage } from 'astro:assets';
+import { business } from '../config/business';
+import { getPhoto } from '../lib/photos';
+import { buildJsonLd, jsonLdScript } from '../lib/json-ld';
+import { absoluteUrl, robotsMeta, siteUrl } from '../lib/site';
+
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+
+// Open Graph image: the hero photo, cropped to the 1200x630 share card.
+const hero = getPhoto('hero-outdoor-living-fire-pit.jpg');
+const og = await getImage({ src: hero.src, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
+const ogImage = absoluteUrl(og.src);
+const canonical = absoluteUrl('/');
+const jsonLd = jsonLdScript(buildJsonLd({ url: `${siteUrl()}/`, image: ogImage }));
+---
+
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+<meta name="robots" content={robotsMeta()} />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={business.name} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={ogImage} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={hero.alt} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImage} />
+<meta name="twitter:image:alt" content={hero.alt} />
+<script type="application/ld+json" set:html={jsonLd} is:inline />

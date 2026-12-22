@@ -10,3 +10,4 @@ test-results/
 .DS_Store
 # local-only planning prompt, never committed
 ocean-view-website-claude-prompt-4pr.md
+.lighthouseci/
