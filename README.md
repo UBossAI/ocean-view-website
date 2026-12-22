@@ -80,6 +80,7 @@ Last local result: Performance 96, Accessibility 100, Best Practices 100, SEO 10
 ### Secrets and repo hygiene
 
 - `npm run check:secrets` fails if git tracks `.env*` (except `.env.example`), `*.pem`, `*.key`, `copy.private.js` or anything under `_source/`, or if `src/` or `dist/` contain private identifiers (keys, tokens, webhook URLs, policy numbers, personal email addresses).
+- `.gitleaksignore` holds one entry: a fake AWS-style key used as a test fixture in an earlier commit (now built at runtime). Do not add real findings there.
 - Before making the repo public: run `gitleaks detect --source . --redact` locally and review `git log --all --stat`. The history audit done for PR 4 found no leaks and no forbidden files (only `.env.example`), and commit authors use GitHub no-reply addresses.
 
 ## Quote form and call bar

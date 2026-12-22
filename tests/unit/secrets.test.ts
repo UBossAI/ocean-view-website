@@ -25,7 +25,7 @@ describe('scanText', () => {
 
   it('finds secrets and private identifiers', () => {
     expect(rules('-----BEGIN RSA PRIVATE KEY-----')).toContain('private key block');
-    expect(rules('key=AKIAABCDEFGHIJKLMNOP')).toContain('AWS access key');
+    expect(rules('key=' + 'AKIA' + 'ABCDEFGHIJKLMNOP')).toContain('AWS access key');
     expect(rules('t = "ghp_' + 'a'.repeat(36) + '"')).toContain('GitHub token');
     expect(rules('https://n8n.example.com/webhook/3f2e1a9c-aaaa-bbbb')).toContain(
       'n8n or hook webhook URL',
