@@ -5,6 +5,8 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import MobileCallBar from '../components/MobileCallBar.astro';
 import TrackLinks from '../components/TrackLinks.astro';
+import Seo from '../components/Seo.astro';
+import Analytics from '../components/Analytics.astro';
 import { buildInfo } from '../lib/build-info';
 
 interface Props {
@@ -12,8 +14,8 @@ interface Props {
   description?: string;
 }
 const {
-  title = business.name,
-  description = `${business.name}: stone, paver and landscape construction in Revere, MA.`,
+  title = `${business.name} | Revere, MA`,
+  description = 'Patios and outdoor living, stone walls and steps, paver walkways and driveways, and artificial turf for homes north of Boston. Insured. Request a free estimate.',
 } = Astro.props;
 ---
 
@@ -23,11 +25,10 @@ const {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
-    <meta name="description" content={description} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <!-- Preview protection. TODO (PR 4): flip on PUBLIC_SITE_ENV=production. -->
     <meta name="build" content={`sha=${buildInfo.sha}; time=${buildInfo.time}`} />
-    <meta name="robots" content="noindex, nofollow" />
+    <Seo title={title} description={description} />
+    <Analytics />
   </head>
   <body class="bg-limestone pb-[calc(4.5rem+env(safe-area-inset-bottom))] text-ink md:pb-0">
     <a
